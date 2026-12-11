@@ -15,7 +15,7 @@ Time budgets below add up to about 175 minutes. That leaves a small buffer insid
 | --- | ------------------------------------------------- | ---------- | ----------- |
 | 1   | Stack and architecture                            | Foundation | done        |
 | 2   | GraphQL schema and mock service                   | Foundation | in-progress |
-| 3   | Design system and UI foundation                   | Foundation | in-progress |
+| 3   | Design system and UI foundation                   | Foundation | done |
 | 4   | Workspace switch, content list, search and filter | Release 1  | planned     |
 | 5   | Content detail, edit and publish flow             | Release 1  | planned     |
 | 6   | Permissions and live role switching               | Release 2  | planned     |
@@ -54,7 +54,7 @@ Define the schema for workspaces, permissions, the content list, content detail 
 - [x] Test it: `/test graphql schema and mock service`
       Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) · code in src/shared/graphql/seed.ts, src/shared/graphql/mockLink.ts, src/shared/graphql/mockLink.test.ts
 
-### 3. Design system and UI foundation
+### 3. Design system and UI foundation · done
 
 Set type size, spacing, color and a clear focus ring, plus a small set of shared controls: status and visibility badges, buttons, inputs, and empty and error panels (about 10 minutes).
 **Done when:** the shared controls show keyboard focus clearly and stay readable at phone and desktop widths with no overlap.
@@ -67,7 +67,7 @@ Set type size, spacing, color and a clear focus ring, plus a small set of shared
   - [x] Migrate the shell, list, detail and scenario panel to the shared controls and the two column layout (AC-5, AC-7)
   - [x] Formatting and tests: Prettier Tailwind plugin, test updates, build and format check (AC-9, AC-10)
 - [ ] Verify it: `/check verify design system and UI foundation`
-- [ ] Test it: `/test design system and UI foundation`
+- [x] Test it: `/test design system and UI foundation`
       Spec [0002](../specs/0002-design-system-ui-foundation/index.md) · code in src/
 
 ## Release 1: smallest usable whole

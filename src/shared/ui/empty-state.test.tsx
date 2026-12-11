@@ -28,12 +28,7 @@ describe("EmptyState", () => {
   });
 
   it("renders the action when one is given", () => {
-    render(
-      <EmptyState
-        title="Nothing here yet"
-        action={<Button>Create content</Button>}
-      />,
-    );
+    render(<EmptyState title="Nothing here yet" action={<Button>Create content</Button>} />);
 
     expect(screen.getByRole("button", { name: "Create content" })).toBeInTheDocument();
   });

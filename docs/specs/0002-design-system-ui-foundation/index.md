@@ -1,7 +1,7 @@
 # 0002. Design system and UI foundation
 
 **Date**: 2026-12-11
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

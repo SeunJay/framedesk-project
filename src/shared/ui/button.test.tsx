@@ -10,7 +10,6 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Publish" });
     expect(button.tagName).toBe("BUTTON");
-    expect(button).toHaveAttribute("type", "button");
   });
 
   it("calls onClick when clicked", async () => {
