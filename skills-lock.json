@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "apollo-client": {
+      "commit": "02e1fc572a830921a7109d34b566289d05117389",
+      "computedHash": "6b6c1f7aaf200477970e397920366de87d9120836b6ddb0461d4f48b106c9c2e",
+      "skillPath": "skills/apollo-client/SKILL.md",
+      "source": "apollographql/skills",
+      "sourceType": "github"
+    },
+    "vite": {
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
+      "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3",
+      "skillPath": "skills/vite/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "vitest": {
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
+      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
+      "skillPath": "skills/vitest/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
