@@ -17,17 +17,17 @@ You scaffold a Vite React TypeScript app at the repo root, run every GraphQL ope
 
 ## Proposed stack
 
-| Layer | Choice | Reason |
-|---|---|---|
-| Language | TypeScript with strict mode on | Catches shape errors in schema, mock data and components early |
-| Framework | Vite plus React (single page app) | Fast scaffold, fast dev server, trivial static deploy |
-| GraphQL client | Apollo Client 4 | Standard cache, query and mutation patterns reviewers can follow |
-| GraphQL mock | Custom Apollo Link plus in memory seed store | One place for delays, errors, timeouts, role checks and scenario switches |
-| Styling | Plain CSS with custom properties (CSS variables for color, spacing, type) | No plugin or config risk, full control of focus and responsive behaviour |
-| Routing | No router library; state driven detail view | List to detail is one flow; a router adds setup with no requirement behind it |
-| Tests | Vitest plus Testing Library plus user event | Fast unit tests for cache, permission and timeout behaviour |
-| Hosting | Static build preview if time allows | Zero config deploy, optional per scope deferred list |
-| Lint and format | ESLint plus Prettier defaults from the scaffold | Zero debate defaults, keeps the diff clean |
+| Layer           | Choice                                                                    | Reason                                                                        |
+| --------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Language        | TypeScript with strict mode on                                            | Catches shape errors in schema, mock data and components early                |
+| Framework       | Vite plus React (single page app)                                         | Fast scaffold, fast dev server, trivial static deploy                         |
+| GraphQL client  | Apollo Client 4                                                           | Standard cache, query and mutation patterns reviewers can follow              |
+| GraphQL mock    | Custom Apollo Link plus in memory seed store                              | One place for delays, errors, timeouts, role checks and scenario switches     |
+| Styling         | Plain CSS with custom properties (CSS variables for color, spacing, type) | No plugin or config risk, full control of focus and responsive behaviour      |
+| Routing         | No router library; state driven detail view                               | List to detail is one flow; a router adds setup with no requirement behind it |
+| Tests           | Vitest plus Testing Library plus user event                               | Fast unit tests for cache, permission and timeout behaviour                   |
+| Hosting         | Static build preview if time allows                                       | Zero config deploy, optional per scope deferred list                          |
+| Lint and format | ESLint plus Prettier defaults from the scaffold                           | Zero debate defaults, keeps the diff clean                                    |
 
 ## Cross cutting contracts (derived from this stack)
 
@@ -45,13 +45,13 @@ You scaffold a Vite React TypeScript app at the repo root, run every GraphQL ope
 
 **Value sourcing**
 
-| Action | Value produced | Source |
-|---|---|---|
-| List content | items for the selected workspace | GetWorkspaceContent(workspaceId, filters) from the mock seed store |
-| Show capabilities | canView, canEdit, canPublish, canUnpublish | GetPermissions(workspaceId) from the mock server role |
-| Publish | confirmed publicationStatus | Publish mutation result, then refetched detail |
-| Timeout recovery | confirmed publicationStatus | Refetched detail after the unknown state, never the failed mutation |
-| Processing block reason | PROCESSING status text | Content item processingStatus from the server |
+| Action                  | Value produced                             | Source                                                              |
+| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------- |
+| List content            | items for the selected workspace           | GetWorkspaceContent(workspaceId, filters) from the mock seed store  |
+| Show capabilities       | canView, canEdit, canPublish, canUnpublish | GetPermissions(workspaceId) from the mock server role               |
+| Publish                 | confirmed publicationStatus                | Publish mutation result, then refetched detail                      |
+| Timeout recovery        | confirmed publicationStatus                | Refetched detail after the unknown state, never the failed mutation |
+| Processing block reason | PROCESSING status text                     | Content item processingStatus from the server                       |
 
 ## Consequences
 

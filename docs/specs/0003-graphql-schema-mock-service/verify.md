@@ -1,0 +1,37 @@
+# Verify: GraphQL schema and mock service · spec 0003 · updated 2026-12-11
+
+_Steps derived from spec 0003 acceptance criteria. `/check verify` runs these; `/test` can later lock the durable ones._
+
+## UI / manual
+
+- [ ] Open Alpha Studio then Beta Channel in the workspace switcher → expect four items in each workspace covering VIDEO, IMAGE, ARTICLE, DRAFT, PUBLISHED, ARCHIVED, PUBLIC, PRIVATE, READY, PROCESSING, FAILED → AC-2, AC-3
+- [ ] Read permissions for each known workspace, then for an unknown workspace id → expect OWNER flags for known workspaces and VIEWER flags for the unknown id → AC-4
+- [ ] Set role to EDITOR and publish a ready draft → expect FORBIDDEN with the item unchanged → AC-5, AC-6
+- [ ] Set role to VIEWER and save an edit → expect FORBIDDEN with the item unchanged → AC-6
+- [ ] Clear the title to blanks and save, then try an invalid visibility value → expect VALIDATION each time with title and visibility unchanged → AC-6
+- [ ] Publish a ready draft as OWNER, repeat with the same idempotency key, then repeat with a new key → expect one application, unchanged updatedAt on repeats, success both times → AC-5, AC-7
+- [ ] Turn on the timeout switch and publish Behind the Scenes Photo Set → expect outcome unknown, then press Check status → expect PUBLISHED revealed by the refetch → AC-8
+- [ ] Turn on the timeout switch and unpublish a published item → expect outcome unknown, then press Check status → expect DRAFT revealed by the refetch → AC-8
+- [ ] Try to publish a PROCESSING item with the timeout switch on → expect VALIDATION and the timeout switch still on afterwards → AC-6, AC-8
+- [ ] Turn on drop role on next publish and publish a ready draft → expect FORBIDDEN, role refreshed to VIEWER, item unchanged → AC-9
+- [ ] Turn on forced processing with a ready video selected → expect PROCESSING on list and detail reads and VALIDATION on publish, then turn it off → expect READY restored with no stored change → AC-9
+- [ ] Query an unknown content id on detail and on each mutation → expect NOT_FOUND each time → AC-6
+- [ ] Narrow the workspace list with search text and each filter → expect the visible subset to change over the workspace list only, with the list query still taking workspaceId only → AC-10
+
+## Commands
+
+- [ ] `npm test` → expect all tests pass → AC-2, AC-6, AC-7, AC-8, AC-9
+- [ ] `npx vite build` → expect a successful build → AC-1
+
+## Acceptance-criteria coverage
+
+- AC-1 covered by the Commands build step and by every UI step running over the operations and types contract
+- AC-2 covered by the workspace switcher step and by `npm test`
+- AC-3 covered by the workspace switcher step
+- AC-4 covered by the permissions step and the role steps
+- AC-5 covered by the publish, unpublish, and edit steps
+- AC-6 covered by the editor, viewer, blank title, invalid visibility, processing, and unknown id steps and by `npm test`
+- AC-7 covered by the repeated key step and by `npm test`
+- AC-8 covered by both timeout steps and the refused call step and by `npm test`
+- AC-9 covered by the dropped role step, the forced processing step, and by `npm test`
+- AC-10 covered by the search and filters step

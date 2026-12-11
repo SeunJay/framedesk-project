@@ -11,23 +11,25 @@ Time budgets below add up to about 175 minutes. That leaves a small buffer insid
 
 ## At a glance
 
-| # | Feature | Phase | Status |
-|---|---------|-------|--------|
-| 1 | Stack and architecture | Foundation | done |
-| 2 | GraphQL schema and mock service | Foundation | planned |
-| 3 | Design system and UI foundation | Foundation | planned |
-| 4 | Workspace switch, content list, search and filter | Release 1 | planned |
-| 5 | Content detail, edit and publish flow | Release 1 | planned |
-| 6 | Permissions and live role switching | Release 2 | planned |
-| 7 | Failure scenario controls | Release 2 | planned |
-| 8 | Tests for the critical failures | Release 3 | planned |
-| 9 | README and architecture notes | Release 3 | planned |
+| #   | Feature                                           | Phase      | Status      |
+| --- | ------------------------------------------------- | ---------- | ----------- |
+| 1   | Stack and architecture                            | Foundation | done        |
+| 2   | GraphQL schema and mock service                   | Foundation | in-progress |
+| 3   | Design system and UI foundation                   | Foundation | in-progress |
+| 4   | Workspace switch, content list, search and filter | Release 1  | planned     |
+| 5   | Content detail, edit and publish flow             | Release 1  | planned     |
+| 6   | Permissions and live role switching               | Release 2  | planned     |
+| 7   | Failure scenario controls                         | Release 2  | planned     |
+| 8   | Tests for the critical failures                   | Release 3  | planned     |
+| 9   | README and architecture notes                     | Release 3  | planned     |
 
 ## Foundations
 
 ### 1. Stack and architecture · done
+
 Pick the framework, the GraphQL client, the styling approach, the test runner and the folder layout, then scaffold a runnable app (about 10 minutes).
 **Done when:** a spec records the picks and the reasons, and the empty app runs locally and passes its build.
+
 - [x] Decide the stack (spec): `/architect stack and architecture`
 - [x] Scaffold from the decision: `/develop stack and architecture`
   - [x] Vite React TypeScript app boots via `npm run dev`
@@ -35,56 +37,91 @@ Pick the framework, the GraphQL client, the styling approach, the test runner an
   - [x] Vitest plus Testing Library run one smoke test
 - [x] Verify it: `/check verify stack and architecture`
 - [x] Test it: `/test stack and architecture`
-Spec 0001 (docs/specs/0001-stack-architecture/index.md) · code in src/, vite.config.ts, package.json
+      Spec 0001 (docs/specs/0001-stack-architecture/index.md) · code in src/, vite.config.ts, package.json
 
-### 2. GraphQL schema and mock service · needs a decision
+### 2. GraphQL schema and mock service · in-progress
+
 Define the schema for workspaces, permissions, the content list, content detail and the three mutations, with fixed seed data for two workspaces (about 25 minutes).
 **Done when:** each query and mutation returns known data, and the mock can return slow replies, partial failures, permission refusals and a timeout on request.
-- [ ] Design it (spec): `/architect graphql schema and mock service`
 
-### 3. Design system and UI foundation · needs a decision
+- [x] Design it (spec): `/architect graphql schema and mock service`
+- [x] Build it: `/develop graphql schema and mock service`
+  - [x] Seed cover and contract pin. Covers AC-1, AC-2, AC-10
+  - [x] Mutation guards, safe repeats and error codes. Covers AC-5, AC-6, AC-7
+  - [x] Timeout that lands, plus role and processing switches. Covers AC-8, AC-9
+  - [x] Mock tests for seed, guards, timeout truth and safe repeats. Covers AC-2, AC-6, AC-7, AC-8
+- [ ] Verify it: `/check verify graphql schema and mock service`
+- [x] Test it: `/test graphql schema and mock service`
+      Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) · code in src/shared/graphql/seed.ts, src/shared/graphql/mockLink.ts, src/shared/graphql/mockLink.test.ts
+
+### 3. Design system and UI foundation
+
 Set type size, spacing, color and a clear focus ring, plus a small set of shared controls: status and visibility badges, buttons, inputs, and empty and error panels (about 10 minutes).
 **Done when:** the shared controls show keyboard focus clearly and stay readable at phone and desktop widths with no overlap.
-- [ ] Design it (spec): `/architect design system and UI foundation`
+
+- [x] Design it (spec): `/architect design system and UI foundation`
+- [x] Build it: `/develop design system and UI foundation`
+  - [x] Tooling and theme: Tailwind v4, the `@` alias, the token mapping and the dark class script (AC-1, AC-3)
+  - [x] shadcn and shared controls: core components, `NativeSelect`, `EmptyState`, semantic badges and the focus ring (AC-2, AC-4, AC-6)
+  - [x] Feature folders: move the existing files into `app`, `features` and `shared`, with `@/` imports (AC-8, AC-9)
+  - [x] Migrate the shell, list, detail and scenario panel to the shared controls and the two column layout (AC-5, AC-7)
+  - [x] Formatting and tests: Prettier Tailwind plugin, test updates, build and format check (AC-9, AC-10)
+- [ ] Verify it: `/check verify design system and UI foundation`
+- [ ] Test it: `/test design system and UI foundation`
+      Spec [0002](../specs/0002-design-system-ui-foundation/index.md) · code in src/
 
 ## Release 1: smallest usable whole
 
 ### 4. Workspace switch, content list, search and filter
+
 Let a person pick a workspace, browse its content, and narrow the list by words, type, publication status, visibility and processing status (about 30 minutes).
 **Done when:** switching workspace clears the old list at once, search and filters update the list, and loading, empty and error states each show a clear message with a way to retry.
+
 - [ ] Build it: `/develop workspace switch and content list`
 
 ### 5. Content detail, edit and publish flow
+
 Open one item, change its title and visibility, and publish or unpublish it from the detail view (about 35 minutes).
 **Done when:** saving updates the list and detail views together, publish and unpublish show a pending state, success confirms the new status, failure leaves the old status shown with a plain error and a retry path, and the app never shows a final status the server has not confirmed.
+
 - [ ] Build it: `/develop content detail edit and publish flow`
 
 ## Release 2: reliability under pressure
 
 ### 6. Permissions and live role switching
+
 Add a switcher for Owner, Editor and Viewer, and gate the edit and publish controls by the permissions the server reports for the current workspace (about 20 minutes).
 **Done when:** changing role updates the controls at once with no page reload, Viewer sees read only views, Editor can edit but cannot publish, and a server refusal after a click shows a clear message and restores the correct controls.
+
 - [ ] Build it: `/develop permissions and live role switching`
 
 ### 7. Failure scenario controls
+
 Add a small on page panel that lets a reviewer turn on slow replies, a dropped permission, a mutation timeout and a still processing video (about 15 minutes).
 **Done when:** each case can be turned on and off during the review, a late reply from the old workspace never appears in the new workspace, a still processing item cannot be sent to publish and shows why, and a timeout leaves the item marked outcome unknown with a check action instead of a blind retry.
+
 - [ ] Build it: `/develop failure scenario controls`
 
 ## Release 3: proof and handoff
 
 ### 8. Tests for the critical failures
+
 Add automated tests that prove the behaviours a reviewer cares most about, and nothing much beyond them (about 20 minutes).
 **Done when:** tests pass for a stale workspace reply being ignored, a permission drop disabling publish and handling a refusal, and a timeout outcome staying unknown until a refetch confirms the truth.
+
 - [ ] Build it: `/develop tests for the critical failures`
 
 ### 9. README and architecture notes
+
 Write the handoff a reviewer needs: how to run the app and tests, how each failure case is reproduced, and the main choices with their trade offs (about 10 minutes).
 **Done when:** a fresh reader can install, run, test and demo all four cases from the README alone, and the notes disclose AI assisted development and name anything left undone.
+
 - [ ] Build it: `/develop readme and architecture notes`
 
 ## Deferred
+
 Out of scope for this timebox, kept here so the plan stays honest.
+
 - **Deployed preview**: share a public link if time allows at the end
 - **Bulk actions**: publish or edit many items at once
 - **File upload**: add real media files instead of seed thumbnails
@@ -96,13 +133,13 @@ Out of scope for this timebox, kept here so the plan stays honest.
 
 **Feature lifecycle**: the scope updates as a feature moves; each row is what it shows and who sets it:
 
-| State | Set by | The feature shows |
-|---|---|---|
-| `planned` · needs a decision | `/scope` | one box: `Design it (spec): /architect <feature>` |
-| `in-progress` (designed) | **`/architect` at spec capture** | `Design it` ticked; spec linked; `Build it: /develop <feature>` plus 2 to 5 milestones; the tier closing boxes (`Verify it` Alpha and up, `Test it` Beta and up, `Review it` and `Document it` at GA); any surfaced follow up enrolled |
-| `in-progress` (building) | `/develop` | milestone sub boxes tick one by one; code pointer filled |
-| `in-progress` (verified) | `/check verify` | `Build it` plus milestones ticked; `Verify it` ticked |
-| `done` | **you, when you decide it is** (any skill sets it when you say so); `/sync` reconciles | boxes you ran ticked, skipped ones marked skipped; the tier last stage is the suggested point to call it done; `/sync` captures conventions |
+| State                        | Set by                                                                                 | The feature shows                                                                                                                                                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `planned` · needs a decision | `/scope`                                                                               | one box: `Design it (spec): /architect <feature>`                                                                                                                                                                                      |
+| `in-progress` (designed)     | **`/architect` at spec capture**                                                       | `Design it` ticked; spec linked; `Build it: /develop <feature>` plus 2 to 5 milestones; the tier closing boxes (`Verify it` Alpha and up, `Test it` Beta and up, `Review it` and `Document it` at GA); any surfaced follow up enrolled |
+| `in-progress` (building)     | `/develop`                                                                             | milestone sub boxes tick one by one; code pointer filled                                                                                                                                                                               |
+| `in-progress` (verified)     | `/check verify`                                                                        | `Build it` plus milestones ticked; `Verify it` ticked                                                                                                                                                                                  |
+| `done`                       | **you, when you decide it is** (any skill sets it when you say so); `/sync` reconciles | boxes you ran ticked, skipped ones marked skipped; the tier last stage is the suggested point to call it done; `/sync` captures conventions                                                                                            |
 
 - **Next step** = the first unticked box (always a command or a tracked milestone).
 - **needs a decision** = run `/architect` first; otherwise straight to `/develop` (or `/audit` for standards and tooling). The tag drops once the spec is captured.
