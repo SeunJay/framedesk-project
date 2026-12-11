@@ -23,7 +23,7 @@ export function ScenarioPanel({
       <CardHeader>
         <CardTitle>Failure scenarios</CardTitle>
         <p className="text-muted-foreground text-sm">
-          Turn a case on during your review. Defaults stay off, and changes show at once.
+          Turn a case for the review. Defaults stay off, and changes show at once.
         </p>
       </CardHeader>
       <CardContent className="grid gap-3">

@@ -20,8 +20,8 @@ Time budgets below add up to about 175 minutes. That leaves a small buffer insid
 | 5   | Content detail, edit and publish flow             | Release 1  | planned     |
 | 6 | Permissions and live role switching | Release 2 | in-progress |
 | 7   | Failure scenario controls                         | Release 2  | planned     |
-| 8   | Tests for the critical failures                   | Release 3  | planned     |
-| 9   | README and architecture notes                     | Release 3  | planned     |
+| 8   | Tests for the critical failures                   | Release 3  | in-progress     |
+| 9   | README and architecture notes                     | Release 3  | done     |
 
 ## Foundations
 
@@ -133,14 +133,23 @@ Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) governs the sce
 Add automated tests that prove the behaviours a reviewer cares most about, and nothing much beyond them (about 20 minutes).
 **Done when:** tests pass for a stale workspace reply being ignored, a permission drop disabling publish and handling a refusal, and a timeout outcome staying unknown until a refetch confirms the truth.
 
-- [ ] Build it: `/develop tests for the critical failures`
+- [x] Build it: `/develop tests for the critical failures`
+- [x] Stale workspace reply ignored: slow replies on, switch workspace, old list cleared at once and never leaks back. Covers scope Done when.
+- [x] Permission drop disables publish and handles the refusal: dropped role refusal, role refreshed to Viewer, controls restored, Owner can publish again. Covers scope Done when.
+- [x] Timeout outcome stays unknown until a refetch confirms: publish and unpublish both, Check status reveals the server truth. Covers scope Done when.
+- [x] Guards beat the timeout: a processing publish is blocked up front and a dropped role wins, with the timeout switch left armed. Covers scope Done when.
+Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) governs the failure behaviour · code in src/app/App.failure-scenarios.test.tsx, src/app/App.permissions.test.tsx, src/app/App.workspace-switch.test.tsx
 
 ### 9. README and architecture notes
 
 Write the handoff a reviewer needs: how to run the app and tests, how each failure case is reproduced, and the main choices with their trade offs (about 10 minutes).
 **Done when:** a fresh reader can install, run, test and demo all four cases from the README alone, and the notes disclose AI assisted development and name anything left undone.
 
-- [ ] Build it: `/develop readme and architecture notes`
+- [x] Build it: `/develop readme and architecture notes`
+- [x] README covers install, run, test commands and a plain tour of workspaces, search, filters, detail editing, publish and unpublish, and live role switching. Covers scope Done when.
+- [x] Step by step demos for all four failure cases: slow replies, dropped permission, timeout with outcome unknown, and still processing video. Covers scope Done when.
+- [x] Architecture notes record the stack, folder map, state ownership, GraphQL operations, mock service truths, failure handling, trade offs, AI assistance disclosure, and what is left undone. Covers scope Done when.
+      Code in README.md, docs/architecture.md
 
 ## Deferred
 

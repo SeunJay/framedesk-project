@@ -130,4 +130,49 @@ describe("failure scenario controls", () => {
     expect(await within(detail).findByText("PUBLISHED")).toBeInTheDocument();
     expect(within(detail).queryByText(/outcome unknown/i)).not.toBeInTheDocument();
   });
+
+  it("keeps an unpublish unknown until check status confirms DRAFT", async () => {
+    const { user, detail } = await openDetail("Launch Announcement Reel");
+    await user.click(screen.getByLabelText(/timeout next publish/i));
+    await user.click(within(detail).getByRole("button", { name: "Unpublish" }));
+
+    expect(
+      await within(detail).findByText(
+        "Outcome unknown. Check the status to see what the server confirmed.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(detail).getByText("PUBLISHED")).toBeInTheDocument();
+    expect(within(detail).queryByText("DRAFT")).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/timeout next publish/i)).not.toBeChecked();
+
+    await user.click(within(detail).getByRole("button", { name: "Check status" }));
+    expect(await within(detail).findByText("DRAFT")).toBeInTheDocument();
+    expect(within(detail).queryByText(/outcome unknown/i)).not.toBeInTheDocument();
+  });
+
+  it("blocks a processing publish up front and leaves the timeout armed", async () => {
+    const { user, detail } = await openDetail("Trailer Cut v2");
+    expect(await within(detail).findByText(/still processing/i)).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText(/timeout next publish/i));
+    expect(within(detail).getByRole("button", { name: "Publish" })).toBeDisabled();
+    expect(within(detail).queryByText(/outcome unknown/i)).not.toBeInTheDocument();
+    expect(scenarioStore.get().timeoutNextMutation).toBe(true);
+    expect(screen.getByLabelText(/timeout next publish/i)).toBeChecked();
+  });
+
+  it("lets the dropped role win over the timeout and keeps the timeout armed", async () => {
+    const { user, detail } = await openDetail("Behind the Scenes Photo Set");
+    await user.click(screen.getByLabelText(/drop role on next publish/i));
+    await user.click(screen.getByLabelText(/timeout next publish/i));
+
+    await user.click(within(detail).getByRole("button", { name: "Publish" }));
+
+    const alert = await within(detail).findByRole("alert");
+    expect(alert).toHaveTextContent(/do not have permission to publish/i);
+    expect(within(detail).getByText("DRAFT")).toBeInTheDocument();
+    expect(within(detail).queryByText(/outcome unknown/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/timeout next publish/i)).toBeChecked();
+    expect(scenarioStore.get().timeoutNextMutation).toBe(true);
+  });
 });
