@@ -2,12 +2,9 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client/react";
 
 import { GET_WORKSPACES } from "@/features/workspaces/api/operations";
-import type { Workspace } from "@/features/workspaces/types";
-
-type WorkspacesData = { workspaces: Workspace[] };
 
 export function useWorkspaces() {
-  const query = useQuery<WorkspacesData>(GET_WORKSPACES);
+  const query = useQuery(GET_WORKSPACES);
   const workspaces = query.data?.workspaces ?? [];
   const [workspaceId, setWorkspaceId] = useState("");
 

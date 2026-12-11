@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@apollo/client/react";
+import { skipToken, useQuery } from "@apollo/client/react";
 
 import { GET_WORKSPACE_CONTENT } from "@/features/content/api/operations";
 import { allContentFilters } from "@/features/content/types";
-import type { ContentFilters, ContentItem } from "@/features/content/types";
-
-type ContentListData = { content: ContentItem[] };
+import type { ContentFilters } from "@/features/content/types";
 
 export function filtersAreActive(filters: ContentFilters): boolean {
   return (
@@ -26,11 +24,10 @@ export function useContentList(workspaceId: string) {
     setFilters(allContentFilters);
   }
 
-  const query = useQuery<ContentListData>(GET_WORKSPACE_CONTENT, {
-    variables: { workspaceId },
-    skip: !workspaceId,
-    errorPolicy: "all",
-  });
+  const query = useQuery(
+    GET_WORKSPACE_CONTENT,
+    workspaceId ? { variables: { workspaceId }, errorPolicy: "all" as const } : skipToken,
+  );
 
   const workspaceItems = useMemo(() => {
     const allItems = query.data?.content ?? [];

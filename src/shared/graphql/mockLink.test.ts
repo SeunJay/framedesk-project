@@ -312,7 +312,7 @@ describe("mock GraphQL service", () => {
       await codeOf(
         client.mutate({
           mutation: UPDATE_CONTENT,
-          variables: { id: "c2", title: "Fine Title", visibility: "HIDDEN" },
+          variables: { id: "c2", title: "Fine Title", visibility: "HIDDEN" as never },
         }),
       ),
     ).toBe("VALIDATION");
@@ -467,94 +467,94 @@ describe("mock GraphQL service", () => {
     ).toBe("NOT_FOUND");
   });
 
-it("delays only the workspace list when the slow list switch is on", async () => {
-  // covers: AC-9
-  const client = createClient();
-  scenarioStore.set({ slowListMs: 120 });
-  const started = Date.now();
-  const listPromise = client.query<{ content: ContentItem[] }>({
-    query: GET_WORKSPACE_CONTENT,
-    variables: { workspaceId: "ws-alpha" },
-    fetchPolicy: "network-only",
+  it("delays only the workspace list when the slow list switch is on", async () => {
+    // covers: AC-9
+    const client = createClient();
+    scenarioStore.set({ slowListMs: 120 });
+    const started = Date.now();
+    const listPromise = client.query<{ content: ContentItem[] }>({
+      query: GET_WORKSPACE_CONTENT,
+      variables: { workspaceId: "ws-alpha" },
+      fetchPolicy: "network-only",
+    });
+    const detailPromise = client.query<{ contentItem: ContentItem }>({
+      query: GET_CONTENT_ITEM,
+      variables: { id: "c1" },
+      fetchPolicy: "network-only",
+    });
+    const detail = await detailPromise;
+    const detailElapsed = Date.now() - started;
+    const list = await listPromise;
+    const totalElapsed = Date.now() - started;
+    expect(detail.data!.contentItem.id).toBe("c1");
+    expect(list.data!.content).toHaveLength(4);
+    expect(detailElapsed).toBeLessThan(120);
+    expect(totalElapsed).toBeGreaterThanOrEqual(100);
   });
-  const detailPromise = client.query<{ contentItem: ContentItem }>({
-    query: GET_CONTENT_ITEM,
-    variables: { id: "c1" },
-    fetchPolicy: "network-only",
-  });
-  const detail = await detailPromise;
-  const detailElapsed = Date.now() - started;
-  const list = await listPromise;
-  const totalElapsed = Date.now() - started;
-  expect(detail.data!.contentItem.id).toBe("c1");
-  expect(list.data!.content).toHaveLength(4);
-  expect(detailElapsed).toBeLessThan(120);
-  expect(totalElapsed).toBeGreaterThanOrEqual(100);
-});
 
-it("returns an already draft item unchanged when unpublishing again", async () => {
-  // covers: AC-7, already in target status returns unchanged as a success
-  const client = createClient();
-  const first = await client.mutate<{ unpublishContent: ContentItem }>({
-    mutation: UNPUBLISH_CONTENT,
-    variables: { id: "c1", idempotencyKey: "key-unpublish-once" },
+  it("returns an already draft item unchanged when unpublishing again", async () => {
+    // covers: AC-7, already in target status returns unchanged as a success
+    const client = createClient();
+    const first = await client.mutate<{ unpublishContent: ContentItem }>({
+      mutation: UNPUBLISH_CONTENT,
+      variables: { id: "c1", idempotencyKey: "key-unpublish-once" },
+    });
+    const second = await client.mutate<{ unpublishContent: ContentItem }>({
+      mutation: UNPUBLISH_CONTENT,
+      variables: { id: "c1", idempotencyKey: "key-unpublish-new" },
+    });
+    expect(second.data?.unpublishContent.publicationStatus).toBe("DRAFT");
+    expect(second.data?.unpublishContent.updatedAt).toBe(first.data?.unpublishContent.updatedAt);
   });
-  const second = await client.mutate<{ unpublishContent: ContentItem }>({
-    mutation: UNPUBLISH_CONTENT,
-    variables: { id: "c1", idempotencyKey: "key-unpublish-new" },
-  });
-  expect(second.data?.unpublishContent.publicationStatus).toBe("DRAFT");
-  expect(second.data?.unpublishContent.updatedAt).toBe(first.data?.unpublishContent.updatedAt);
-});
 
-it("refuses an unpublish from an editor and leaves the item published", async () => {
-  // covers: AC-6, non owner unpublish returns FORBIDDEN
-  const client = createClient();
-  await client.mutate({
-    mutation: SET_ROLE,
-    variables: { workspaceId: "ws-alpha", role: "EDITOR" },
+  it("refuses an unpublish from an editor and leaves the item published", async () => {
+    // covers: AC-6, non owner unpublish returns FORBIDDEN
+    const client = createClient();
+    await client.mutate({
+      mutation: SET_ROLE,
+      variables: { workspaceId: "ws-alpha", role: "EDITOR" },
+    });
+    expect(
+      await codeOf(
+        client.mutate({
+          mutation: UNPUBLISH_CONTENT,
+          variables: { id: "c1", idempotencyKey: "key-editor-unpublish" },
+        }),
+      ),
+    ).toBe("FORBIDDEN");
+    const after = await client.query<{ contentItem: ContentItem }>({
+      query: GET_CONTENT_ITEM,
+      variables: { id: "c1" },
+      fetchPolicy: "network-only",
+    });
+    expect(after.data!.contentItem.publicationStatus).toBe("PUBLISHED");
   });
-  expect(
-    await codeOf(
-      client.mutate({
-        mutation: UNPUBLISH_CONTENT,
-        variables: { id: "c1", idempotencyKey: "key-editor-unpublish" },
-      }),
-    ),
-  ).toBe("FORBIDDEN");
-  const after = await client.query<{ contentItem: ContentItem }>({
-    query: GET_CONTENT_ITEM,
-    variables: { id: "c1" },
-    fetchPolicy: "network-only",
-  });
-  expect(after.data!.contentItem.publicationStatus).toBe("PUBLISHED");
-});
 
-it("shows videos as processing on the list under forced processing", async () => {
-  // covers: AC-9, forced processing shows on list and detail reads
-  const client = createClient();
-  scenarioStore.set({ forceProcessing: true });
-  const list = await client.query<{ content: ContentItem[] }>({
-    query: GET_WORKSPACE_CONTENT,
-    variables: { workspaceId: "ws-beta" },
-    fetchPolicy: "network-only",
+  it("shows videos as processing on the list under forced processing", async () => {
+    // covers: AC-9, forced processing shows on list and detail reads
+    const client = createClient();
+    scenarioStore.set({ forceProcessing: true });
+    const list = await client.query<{ content: ContentItem[] }>({
+      query: GET_WORKSPACE_CONTENT,
+      variables: { workspaceId: "ws-beta" },
+      fetchPolicy: "network-only",
+    });
+    const teaser = list.data!.content.find((item) => item.id === "c5");
+    const shot = list.data!.content.find((item) => item.id === "c6");
+    expect(teaser?.processingStatus).toBe("PROCESSING");
+    expect(shot?.processingStatus).toBe("READY");
   });
-  const teaser = list.data!.content.find((item) => item.id === "c5");
-  const shot = list.data!.content.find((item) => item.id === "c6");
-  expect(teaser?.processingStatus).toBe("PROCESSING");
-  expect(shot?.processingStatus).toBe("READY");
-});
 
-it("reports not found when unpublishing an unknown item", async () => {
-  // covers: AC-6, unknown id returns NOT_FOUND on every mutation
-  const client = createClient();
-  expect(
-    await codeOf(
-      client.mutate({
-        mutation: UNPUBLISH_CONTENT,
-        variables: { id: "missing", idempotencyKey: "key-missing-unpublish" },
-      }),
-    ),
-  ).toBe("NOT_FOUND");
-});
+  it("reports not found when unpublishing an unknown item", async () => {
+    // covers: AC-6, unknown id returns NOT_FOUND on every mutation
+    const client = createClient();
+    expect(
+      await codeOf(
+        client.mutate({
+          mutation: UNPUBLISH_CONTENT,
+          variables: { id: "missing", idempotencyKey: "key-missing-unpublish" },
+        }),
+      ),
+    ).toBe("NOT_FOUND");
+  });
 });

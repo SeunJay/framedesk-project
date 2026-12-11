@@ -1,27 +1,25 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@apollo/client/react";
+import { skipToken, useQuery } from "@apollo/client/react";
 
 import { GET_CONTENT_ITEM } from "@/features/content/api/operations";
-import type { ContentItem, Visibility } from "@/features/content/types";
-
-type ContentItemData = { contentItem: ContentItem };
+import type { Visibility } from "@/features/content/types";
 
 export function useContentDetail(selectedId: string | null, workspaceId: string) {
   const [titleDraft, setTitleDraft] = useState("");
   const [visibilityDraft, setVisibilityDraft] = useState<Visibility>("PUBLIC");
 
-  const query = useQuery<ContentItemData>(GET_CONTENT_ITEM, {
-    variables: { id: selectedId ?? "" },
-    skip: !selectedId,
-    errorPolicy: "all",
-  });
+  const query = useQuery(
+    GET_CONTENT_ITEM,
+    selectedId ? { variables: { id: selectedId }, errorPolicy: "all" as const } : skipToken,
+  );
 
   const selectedItem = useMemo(() => {
+    if (!selectedId) return null;
     const item = query.data?.contentItem;
     if (!item) return null;
     if (item.workspaceId !== workspaceId) return null;
     return item;
-  }, [query.data, workspaceId]);
+  }, [query.data, workspaceId, selectedId]);
 
   // Sync drafts when the loaded item changes (same semantics as the original App).
   const syncKey = selectedItem

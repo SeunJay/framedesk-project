@@ -45,3 +45,13 @@ _Steps derived from spec 0003 acceptance criteria. `/check verify` runs these; `
 - [ ] Turn on Drop role on next publish, click Publish, then expect a clear permission alert, DRAFT kept, role refreshed to Viewer, and controls restored to read only -> AC-6, AC-9
 - [ ] Change Role back to Owner after that refusal -> expect Publish enabled again for a ready draft -> AC-4, AC-9
 - [ ] Run the permission test file -> expect live switching and refusal recovery cases pass -> AC-4, AC-6, AC-9
+
+## Failure scenario controls
+
+- [ ] Fresh load, look at the panel at the top of the page -> expect all four cases off (Slow list replies, Timeout next publish, Drop role on next publish, Force video processing) -> AC-8, AC-9
+- [ ] Tick Slow list replies, then switch workspace -> expect no Alpha item shows in Beta and no empty message flashes, then Beta items arrive late from the server -> AC-3, AC-9
+- [ ] Open Beta Launch Teaser, tick Force video processing -> expect the still processing message at once and Publish disabled, then untick it -> expect the message clears and Publish enables again -> AC-6, AC-9
+- [ ] Open Behind the Scenes Photo Set, tick Drop role on next publish and click Publish -> expect a clear refusal, DRAFT kept, the tick clears itself, and role controls restore -> AC-6, AC-9
+- [ ] Open Behind the Scenes Photo Set, tick Timeout next publish and click Publish -> expect outcome unknown with DRAFT still shown and no PUBLISHED shown, then click Check status -> expect PUBLISHED confirmed by the server -> AC-8
+- [ ] Tick two cases, then click Turn all off -> expect every case off with defaults restored -> AC-8, AC-9
+- [ ] Run the failure scenario test file -> expect all five cases pass, and run the full test suite -> expect 115 tests pass -> AC-3, AC-6, AC-8, AC-9

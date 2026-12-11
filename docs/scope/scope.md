@@ -118,7 +118,13 @@ Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) governs the per
 Add a small on page panel that lets a reviewer turn on slow replies, a dropped permission, a mutation timeout and a still processing video (about 15 minutes).
 **Done when:** each case can be turned on and off during the review, a late reply from the old workspace never appears in the new workspace, a still processing item cannot be sent to publish and shows why, and a timeout leaves the item marked outcome unknown with a check action instead of a blind retry.
 
-- [ ] Build it: `/develop failure scenario controls`
+- [x] Build it: `/develop failure scenario controls`
+- [x] Four toggles on page (slow replies, dropped permission, mutation timeout, still processing video), each on and off live with a Turn all off button. Covers scope Done when.
+- [x] Slow replies never leak the old workspace list into the new one. Covers scope Done when.
+- [x] Still processing item shows why and cannot be sent to publish. Covers scope Done when.
+- [x] Timeout keeps outcome unknown with a Check status action, never a blind retry. Covers scope Done when.
+- [x] Tests for all off defaults, live processing block, slow switch isolation, dropped role refusal, and timeout check. Covers scope Done when.
+Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) governs the scenario behaviour · code in src/features/scenarios/components/ScenarioPanel.tsx, src/app/App.tsx, src/app/App.failure-scenarios.test.tsx
 
 ## Release 3: proof and handoff
 

@@ -6,12 +6,16 @@ import { Card, CardContent } from "@/shared/ui/card";
 import { WorkspaceSwitcher } from "@/features/workspaces";
 import { useWorkspaces } from "@/features/workspaces";
 import { GET_PERMISSIONS, RoleSwitcher, usePermissions } from "@/features/permissions";
-import { GET_WORKSPACE_CONTENT } from "@/features/content/api/operations";
+import {
+ GET_CONTENT_ITEM,
+ GET_WORKSPACE_CONTENT,
+} from "@/features/content/api/operations";
 import { ContentDetail, ContentList } from "@/features/content";
 import { useContentDetail } from "@/features/content/hooks/useContentDetail";
 import { useContentList } from "@/features/content/hooks/useContentList";
 import { useContentMutations } from "@/features/content/hooks/useContentMutations";
 import { ScenarioPanel } from "@/features/scenarios";
+import { scenarioStore } from "@/shared/scenario/store";
 import type { Role } from "@/features/permissions/types";
 
 export default function App() {
@@ -55,7 +59,20 @@ export default function App() {
       .catch(() => undefined);
   }
 
-  async function handleRoleChange(nextRole: Role) {
+  async function handleScenarioChange() {
+ const scenario = scenarioStore.get();
+ if (scenario.slowListMs > 0) return;
+ void list.refetch();
+ if (selectedId) {
+ void client.query({
+ query: GET_CONTENT_ITEM,
+ variables: { id: selectedId },
+ fetchPolicy: "network-only",
+ }).catch(() => undefined);
+ }
+ }
+
+ async function handleRoleChange(nextRole: Role) {
     await changeRole(nextRole);
   }
 
@@ -86,7 +103,7 @@ export default function App() {
           </CardContent>
         </Card>
 
-        <ScenarioPanel />
+        <ScenarioPanel onScenarioChange={() => void handleScenarioChange()} />
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
           <ContentList
