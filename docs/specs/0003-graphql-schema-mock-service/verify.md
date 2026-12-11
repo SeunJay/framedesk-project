@@ -35,3 +35,13 @@ _Steps derived from spec 0003 acceptance criteria. `/check verify` runs these; `
 - AC-8 covered by both timeout steps and the refused call step and by `npm test`
 - AC-9 covered by the dropped role step, the forced processing step, and by `npm test`
 - AC-10 covered by the search and filters step
+
+## Permissions and live role switching
+
+- [ ] Open Behind the Scenes Photo Set, then change Role to Viewer -> expect Save changes, Publish and Unpublish disabled at once, title disabled, and read only hint shown, with no reload -> AC-4
+- [ ] Change Role to Editor while detail is open -> expect title enabled, Save changes enabled, Publish and Unpublish disabled, and editor hint shown -> AC-4, AC-6
+- [ ] As Editor, rename Launch Announcement Reel and save -> expect list and detail show the new title, and Publish stays disabled -> AC-4, AC-5, AC-6
+- [ ] As Viewer, browse the list and open Launch Announcement Reel -> expect detail loads read only and the list stays browsable -> AC-4
+- [ ] Turn on Drop role on next publish, click Publish, then expect a clear permission alert, DRAFT kept, role refreshed to Viewer, and controls restored to read only -> AC-6, AC-9
+- [ ] Change Role back to Owner after that refusal -> expect Publish enabled again for a ready draft -> AC-4, AC-9
+- [ ] Run the permission test file -> expect live switching and refusal recovery cases pass -> AC-4, AC-6, AC-9

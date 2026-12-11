@@ -15,10 +15,10 @@ Time budgets below add up to about 175 minutes. That leaves a small buffer insid
 | --- | ------------------------------------------------- | ---------- | ----------- |
 | 1   | Stack and architecture                            | Foundation | done        |
 | 2   | GraphQL schema and mock service                   | Foundation | in-progress |
-| 3   | Design system and UI foundation                   | Foundation | done |
-| 4   | Workspace switch, content list, search and filter | Release 1  | planned     |
+| 3   | Design system and UI foundation                   | Foundation | done        |
+| 4   | Workspace switch, content list, search and filter | Release 1  | in-progress |
 | 5   | Content detail, edit and publish flow             | Release 1  | planned     |
-| 6   | Permissions and live role switching               | Release 2  | planned     |
+| 6 | Permissions and live role switching | Release 2 | in-progress |
 | 7   | Failure scenario controls                         | Release 2  | planned     |
 | 8   | Tests for the critical failures                   | Release 3  | planned     |
 | 9   | README and architecture notes                     | Release 3  | planned     |
@@ -77,23 +77,41 @@ Set type size, spacing, color and a clear focus ring, plus a small set of shared
 Let a person pick a workspace, browse its content, and narrow the list by words, type, publication status, visibility and processing status (about 30 minutes).
 **Done when:** switching workspace clears the old list at once, search and filters update the list, and loading, empty and error states each show a clear message with a way to retry.
 
-- [ ] Build it: `/develop workspace switch and content list`
+- [x] Build it: `/develop workspace switch and content list`
+- [x] Workspace switch clears the old list, the open item, and the filters at once. Covers scope Done when.
+- [x] Search and Type, Publication status, Visibility, and Processing status filters narrow the list in the page, per spec 0003 AC-10.
+- [x] Loading, empty, and error states show a clear message with Retry or Clear filters. Covers scope Done when.
+- [x] Slow replies never flash a stale list or a wrong empty message, and the server watermark guard stays in place.
+- [x] Tests for switch, search, each filter, clear action, and viewer listing.
+      Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) governs the list contract · code in src/app/App.tsx, src/features/workspaces/components/WorkspaceSwitcher.tsx, src/features/content/hooks/useContentList.ts, src/features/content/components/ContentList.tsx, src/app/App.workspace-switch.test.tsx
 
-### 5. Content detail, edit and publish flow
+### 5. Content detail, edit and publish flow · in-progress
 
 Open one item, change its title and visibility, and publish or unpublish it from the detail view (about 35 minutes).
 **Done when:** saving updates the list and detail views together, publish and unpublish show a pending state, success confirms the new status, failure leaves the old status shown with a plain error and a retry path, and the app never shows a final status the server has not confirmed.
 
-- [ ] Build it: `/develop content detail edit and publish flow`
+- [x] Build it: `/develop content detail edit and publish flow`
+- [x] Open one item in detail with publication, processing and visibility badges, loading, error with Retry, and empty selection states. Covers scope Done when.
+- [x] Edit title and visibility, save updates list and detail together, blank title refused with Retry save. Covers scope Done when.
+- [x] Publish and unpublish show pending state, success confirms server status, failure keeps old status with plain error and retry path. Covers scope Done when.
+- [x] Timeout keeps last confirmed status with outcome unknown and Check status, never a final status the server has not confirmed. Covers scope Done when.
+- [x] Tests for save sync, blank title, unpublish, refused publish, and timeout check. Covers scope Done when.
+Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) governs the mutation contract · code in src/app/App.tsx, src/features/content/components/ContentDetail.tsx, src/features/content/components/ContentForm.tsx, src/features/content/hooks/useContentDetail.ts, src/features/content/hooks/useContentMutations.ts, src/app/App.content-detail.test.tsx
 
 ## Release 2: reliability under pressure
 
-### 6. Permissions and live role switching
+### 6. Permissions and live role switching · in-progress
 
 Add a switcher for Owner, Editor and Viewer, and gate the edit and publish controls by the permissions the server reports for the current workspace (about 20 minutes).
 **Done when:** changing role updates the controls at once with no page reload, Viewer sees read only views, Editor can edit but cannot publish, and a server refusal after a click shows a clear message and restores the correct controls.
 
-- [ ] Build it: `/develop permissions and live role switching`
+- [x] Build it: `/develop permissions and live role switching`
+- [x] Live Owner, Editor and Viewer switcher updates detail controls at once with no reload. Covers scope Done when.
+- [x] Viewer sees read only detail and can still browse the list. Covers scope Done when.
+- [x] Editor can edit and save but cannot publish or unpublish. Covers scope Done when.
+- [x] Server refusal after a click shows a clear message and restores correct controls. Covers scope Done when.
+- [x] Tests for live switching while detail is open and for refusal recovery. Covers scope Done when.
+Spec 0003 (docs/specs/0003-graphql-schema-mock-service/index.md) governs the permission contract · code in src/app/App.tsx, src/features/permissions/components/RoleSwitcher.tsx, src/features/permissions/hooks/usePermissions.ts, src/features/content/components/ContentDetail.tsx, src/app/App.permissions.test.tsx
 
 ### 7. Failure scenario controls
 

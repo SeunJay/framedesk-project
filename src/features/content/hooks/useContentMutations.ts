@@ -91,9 +91,14 @@ export function useContentMutations({
   async function save(id: string, title: string, visibility: Visibility) {
     setMutationError(null);
     try {
+      if (!title.trim()) {
+        setMutationError("Please enter a title before saving.");
+        return;
+      }
       await updateContent({ variables: { id, title, visibility } });
     } catch (err) {
       setMutationError(err instanceof Error ? err.message : "Save failed. Please try again.");
+      onPermissionRefetch();
     }
   }
 

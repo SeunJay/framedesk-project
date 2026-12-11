@@ -19,6 +19,9 @@ export function ContentList({
   unknownIds,
   onRetry,
   onSelect,
+  hasActiveFilters = false,
+  totalCount,
+  onClearFilters,
 }: {
   items: ContentItem[];
   loading: boolean;
@@ -29,7 +32,15 @@ export function ContentList({
   unknownIds: Set<string>;
   onRetry: () => void;
   onSelect: (id: string) => void;
+  hasActiveFilters?: boolean;
+  totalCount?: number;
+  onClearFilters?: () => void;
 }) {
+  const isFilteredEmpty =
+    !loading && !error && items.length === 0 && hasWorkspace && hasActiveFilters;
+  const isEmptyWorkspace =
+    !loading && !error && items.length === 0 && hasWorkspace && !hasActiveFilters;
+
   return (
     <Card aria-label="Content list">
       <CardHeader>
@@ -61,10 +72,39 @@ export function ContentList({
           </Alert>
         ) : null}
 
-        {!loading && !error && items.length === 0 && hasWorkspace ? (
+        {isFilteredEmpty ? (
           <EmptyState
             title="No content matches your filters."
             description="Try clearing the search or choosing a different filter."
+            action={
+              onClearFilters ? (
+                <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                  Clear filters
+                </Button>
+              ) : null
+            }
+          />
+        ) : null}
+
+        {isEmptyWorkspace ? (
+          <EmptyState
+            title="This workspace has no content yet."
+            description={
+              totalCount === 0 && !hasActiveFilters
+                ? "Items for this workspace will appear here once they are added."
+                : "Try clearing the search or choosing a different filter."
+            }
+            action={
+              hasActiveFilters && onClearFilters ? (
+                <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                  Clear filters
+                </Button>
+              ) : (
+                <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+                  Retry
+                </Button>
+              )
+            }
           />
         ) : null}
 

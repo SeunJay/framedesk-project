@@ -5,8 +5,7 @@ import { AppShell } from "@/app/components/AppShell";
 import { Card, CardContent } from "@/shared/ui/card";
 import { WorkspaceSwitcher } from "@/features/workspaces";
 import { useWorkspaces } from "@/features/workspaces";
-import { usePermissions } from "@/features/permissions";
-import { GET_PERMISSIONS } from "@/features/permissions/api/operations";
+import { GET_PERMISSIONS, RoleSwitcher, usePermissions } from "@/features/permissions";
 import { GET_WORKSPACE_CONTENT } from "@/features/content/api/operations";
 import { ContentDetail, ContentList } from "@/features/content";
 import { useContentDetail } from "@/features/content/hooks/useContentDetail";
@@ -20,7 +19,7 @@ export default function App() {
   const { workspaces, workspaceId, setWorkspaceId } = useWorkspaces();
   const { permissions, refetch: refetchPermissions, changeRole } = usePermissions(workspaceId);
 
-  const list = useContentList(workspaceId, permissions?.canView);
+  const list = useContentList(workspaceId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const detail = useContentDetail(selectedId, workspaceId);
 
@@ -72,14 +71,18 @@ export default function App() {
       <div className="grid gap-4">
         <Card aria-label="Workspace controls">
           <CardContent className="p-4 sm:p-6">
-            <WorkspaceSwitcher
-              workspaces={workspaces}
-              workspaceId={workspaceId}
-              onWorkspaceChange={switchWorkspace}
-              role={permissions?.role ?? "OWNER"}
-              onRoleChange={(role) => void handleRoleChange(role)}
-              permissions={permissions}
-            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <WorkspaceSwitcher
+                workspaces={workspaces}
+                workspaceId={workspaceId}
+                onWorkspaceChange={switchWorkspace}
+              />
+              <RoleSwitcher
+                role={permissions?.role ?? "VIEWER"}
+                onRoleChange={(role) => void handleRoleChange(role)}
+                permissions={permissions}
+              />
+            </div>
           </CardContent>
         </Card>
 
@@ -94,6 +97,9 @@ export default function App() {
             filters={list.filters}
             onFiltersChange={list.setFilters}
             unknownIds={mutations.unknownIds}
+            hasActiveFilters={list.hasActiveFilters}
+            totalCount={list.totalCount}
+            onClearFilters={list.resetFilters}
             onRetry={() => void list.refetch()}
             onSelect={selectItem}
           />
