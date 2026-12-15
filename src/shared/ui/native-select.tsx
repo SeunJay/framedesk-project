@@ -12,7 +12,7 @@ const NativeSelect = React.forwardRef<
       <select
         ref={ref}
         className={cn(
-          "focus-ring border-input flex h-9 w-full min-w-0 appearance-none rounded-md border bg-transparent px-3 py-1 pr-8 text-sm shadow-sm transition-colors disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+          "focus-ring border-input bg-card text-card-foreground shadow-soft hover:border-primary/40 flex h-10 w-full min-w-0 cursor-pointer appearance-none truncate rounded-lg border px-3 py-1 pr-8 text-sm transition-colors disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         {...props}

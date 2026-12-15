@@ -12,10 +12,11 @@ export function WorkspaceSwitcher({
   onWorkspaceChange: (id: string) => void;
 }) {
   return (
-    <Label className="grid gap-2">
-      Workspace
+    <Label className="text-muted-foreground grid gap-1.5">
+      <span className="eyebrow">Workspace</span>
       <NativeSelect
         aria-label="Workspace"
+        className="h-9 font-medium md:min-w-44"
         disabled={workspaces.length === 0}
         value={workspaceId}
         onChange={(event) => onWorkspaceChange(event.target.value)}

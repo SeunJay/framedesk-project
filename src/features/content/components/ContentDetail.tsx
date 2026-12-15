@@ -1,12 +1,47 @@
+import type { ReactNode } from "react";
+import {
+  ArrowLeftIcon,
+  CircleAlertIcon,
+  CircleHelpIcon,
+  EyeOffIcon,
+  InfoIcon,
+  LoaderIcon,
+  MousePointerClickIcon,
+  SendIcon,
+} from "lucide-react";
+
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { ContentForm } from "@/features/content/components/ContentForm";
+import {
+  ContentTypeIcon,
+  contentTypeLabel,
+  formatUpdatedAt,
+} from "@/features/content/components/ContentTypeIcon";
 import { StatusBadge } from "@/features/content/components/StatusBadge";
 import { VisibilityBadge } from "@/features/content/components/VisibilityBadge";
 import type { ContentItem, Visibility } from "@/features/content/types";
+
+function StatusCell({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      <dt className="eyebrow text-muted-foreground">{label}</dt>
+      <dd className="m-0">{children}</dd>
+    </div>
+  );
+}
+
+function Hint({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-muted-foreground bg-surface-sunken/70 flex items-start gap-2 rounded-lg px-3 py-2 text-sm">
+      <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>{children}</span>
+    </p>
+  );
+}
 
 export function ContentDetail({
   hasSelection,
@@ -66,9 +101,17 @@ export function ContentDetail({
   onBack: () => void;
 }) {
   return (
-    <Card aria-label="Content detail">
-      <CardHeader>
-        <CardTitle>Detail</CardTitle>
+    <Card aria-label="Content detail" className="min-w-0">
+      <CardHeader className="flex-row items-center gap-3 space-y-0 pb-4">
+        {item ? <ContentTypeIcon type={item.type} /> : null}
+        <div className="grid min-w-0 gap-1">
+          <CardTitle>Detail</CardTitle>
+          <CardDescription className="truncate">
+            {item
+              ? `${contentTypeLabel(item.type)} · Updated ${formatUpdatedAt(item.updatedAt)}`
+              : "Review, edit and publish one item"}
+          </CardDescription>
+        </div>
       </CardHeader>
       <CardContent className="grid gap-4">
         {loading ? (
@@ -76,15 +119,16 @@ export function ContentDetail({
             <p role="status" className="sr-only">
               Loading detail…
             </p>
-            <Skeleton className="h-6 w-40" />
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-2/3" />
           </div>
         ) : null}
 
         {error ? (
           <Alert variant="destructive">
+            <CircleAlertIcon aria-hidden="true" className="size-4" />
             <AlertTitle>Could not load this item</AlertTitle>
             <AlertDescription className="mt-1 flex flex-wrap items-center gap-3">
               <span>Could not load this item. Please retry.</span>
@@ -95,18 +139,32 @@ export function ContentDetail({
           </Alert>
         ) : null}
 
-        {!hasSelection ? <EmptyState title="Select an item from the list." /> : null}
+        {!hasSelection ? (
+          <EmptyState
+            icon={<MousePointerClickIcon />}
+            title="Select an item from the list."
+            description="Its status, title and visibility show here, ready to edit and publish."
+            className="py-14"
+          />
+        ) : null}
 
         {item ? (
-          <div className="grid gap-4">
-            <p className="flex flex-wrap items-center gap-1.5">
-              <StatusBadge kind="publication" value={item.publicationStatus} />
-              <StatusBadge kind="processing" value={item.processingStatus} />
-              <VisibilityBadge value={item.visibility} />
-            </p>
+          <div className="animate-in fade-in-0 slide-in-from-bottom-1 grid gap-5 duration-300">
+            <dl className="bg-surface-sunken/70 border-border/60 m-0 grid grid-cols-3 gap-3 rounded-xl border p-3">
+              <StatusCell label="Publication">
+                <StatusBadge kind="publication" value={item.publicationStatus} />
+              </StatusCell>
+              <StatusCell label="Processing">
+                <StatusBadge kind="processing" value={item.processingStatus} />
+              </StatusCell>
+              <StatusCell label="Visibility">
+                <VisibilityBadge value={item.visibility} />
+              </StatusCell>
+            </dl>
 
             {isUnknown ? (
               <Alert variant="warning">
+                <CircleHelpIcon aria-hidden="true" className="size-4" />
                 <AlertTitle>Outcome unknown</AlertTitle>
                 <AlertDescription className="mt-1 flex flex-wrap items-center gap-3">
                   <span>Outcome unknown. Check the status to see what the server confirmed.</span>
@@ -119,6 +177,7 @@ export function ContentDetail({
 
             {isProcessing ? (
               <Alert variant="warning">
+                <LoaderIcon aria-hidden="true" className="size-4" />
                 <AlertDescription>
                   This item is still processing and cannot be published yet.
                 </AlertDescription>
@@ -127,6 +186,7 @@ export function ContentDetail({
 
             {publishError && !isUnknown ? (
               <Alert variant="destructive">
+                <CircleAlertIcon aria-hidden="true" className="size-4" />
                 <AlertDescription className="flex flex-wrap items-center gap-3">
                   <span>{publishError}</span>
                   <Button type="button" variant="outline" size="sm" onClick={onDismissPublishError}>
@@ -138,6 +198,7 @@ export function ContentDetail({
 
             {saveError ? (
               <Alert variant="destructive">
+                <CircleAlertIcon aria-hidden="true" className="size-4" />
                 <AlertDescription className="flex flex-wrap items-center gap-3">
                   <span>{saveError}</span>
                   <Button type="button" variant="outline" size="sm" onClick={onSave}>
@@ -157,37 +218,36 @@ export function ContentDetail({
               onSubmit={onSave}
             />
 
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                disabled={!canPublish || publishing || item.publicationStatus === "PUBLISHED"}
-                onClick={onPublish}
-              >
-                {publishing ? "Publishing…" : "Publish"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!canUnpublish || unpublishing || item.publicationStatus !== "PUBLISHED"}
-                onClick={onUnpublish}
-              >
-                {unpublishing ? "Unpublishing…" : "Unpublish"}
-              </Button>
-              <Button type="button" variant="ghost" onClick={onBack}>
+            {showEditorHint ? (
+              <Hint>Editors can edit but cannot publish. Ask an Owner to publish.</Hint>
+            ) : null}
+            {showViewerHint ? <Hint>You have read only access in this workspace.</Hint> : null}
+
+            <div className="border-border/70 -mx-6 flex flex-wrap items-center gap-2 border-t px-6 pt-4">
+              <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+                <ArrowLeftIcon aria-hidden="true" />
                 Back to list
               </Button>
+              <div className="ml-auto flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!canUnpublish || unpublishing || item.publicationStatus !== "PUBLISHED"}
+                  onClick={onUnpublish}
+                >
+                  <EyeOffIcon aria-hidden="true" />
+                  {unpublishing ? "Unpublishing…" : "Unpublish"}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={!canPublish || publishing || item.publicationStatus === "PUBLISHED"}
+                  onClick={onPublish}
+                >
+                  <SendIcon aria-hidden="true" />
+                  {publishing ? "Publishing…" : "Publish"}
+                </Button>
+              </div>
             </div>
-
-            {showEditorHint ? (
-              <p className="text-muted-foreground text-sm">
-                Editors can edit but cannot publish. Ask an Owner to publish.
-              </p>
-            ) : null}
-            {showViewerHint ? (
-              <p className="text-muted-foreground text-sm">
-                You have read only access in this workspace.
-              </p>
-            ) : null}
           </div>
         ) : null}
       </CardContent>
